@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yojana-Saathi</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;font-size:18px;line-height:1.4}
+h1{margin:.2em 0}.warn{background:#fff3cd;padding:8px 12px;border-radius:8px;font-size:15px}
+button,select,input{font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid #888}
+#mic{background:#1a7f37;color:#fff;border:0;font-size:22px}#mic.on{background:#c62828}
+.card{border:1px solid #ccc;border-radius:10px;padding:10px 14px;margin:8px 0}
+.ok{border-left:8px solid #1a7f37}.no{border-left:8px solid #c62828}.unk{border-left:8px solid #999;color:#555}
+small{color:#555}#q{font-weight:600;margin:12px 0}
+</style></head><body>
+<h1>Yojana-Saathi / योजना-साथी</h1>
+<div class="warn">Sample data written by an AI, not official. Verify at the government office before relying on it.</div>
+<p><select id="lang"><option value="mr">मराठी</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+<button id="mic">🎤 Speak</button></p>
+<p><input id="txt" style="width:68%" placeholder="Type or speak... e.g. I am a woman, 30 years, no bank account"> <button id="send">Send</button></p>
+<div id="q"></div><div id="out"></div>
+<script>
+let facts={}, asked=null;
+const $=id=>document.getElementById(id);
+const L={mr:"mr-IN",hi:"hi-IN",en:"en-IN"};
+const T={en:["Eligible","Not eligible","Not known yet"],hi:["पात्र","अपात्र","अभी पता नहीं"],mr:["पात्र","अपात्र","अजून माहीत नाही"]};
+async function send(text){
+  const lang=$("lang").value;
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({facts,text,asked,lang})});
+  const d=await r.json(); if(d.error){alert(d.error);return}
+  facts=d.facts; asked=d.asked; render(d,lang);
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function render(d,lang){
+  let h="";
+  for(const x of d.results){
+    if(x.status=="ELIGIBLE") h+=`<div class="card ok"><b>✔ ${T[lang][0]}: ${esc(x.name)}</b><br>${esc(x.benefit)}<br><small>Documents: ${esc(x.documents.join(", "))}<br>How: ${esc(x.apply)}<br>Source: ${esc(x.source.name)} — ${esc(x.source.clause)}${x.verified?"":" (not yet human-verified)"}</small></div>`;
+    else if(x.status=="NOT_ELIGIBLE") h+=`<div class="card no">✘ ${T[lang][1]}: ${esc(x.name)}<br><small>${esc(x.failed_conditions.join("; "))}</small></div>`;
+    else h+=`<div class="card unk">? ${T[lang][2]}: ${esc(x.name)}</div>`;
+  }
+  $("out").innerHTML=h; $("q").textContent=d.question||"✔ Done";
+  if(d.question) speak(d.question,lang);
+}
+function speak(t,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=L[lang];speechSynthesis.speak(u)}catch(e){}}
+$("send").onclick=()=>{const v=$("txt").value;$("txt").value="";send(v)};
+$("txt").onkeydown=e=>{if(e.key=="Enter")$("send").click()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("mic").disabled=true;$("mic").textContent="Voice needs Chrome/Edge"}
+else{const rec=new SR();rec.interimResults=false;
+ rec.onresult=e=>send(e.results[0][0].transcript);
+ rec.onend=()=>$("mic").classList.remove("on");
+ $("mic").onclick=()=>{rec.lang=L[$("lang").value];$("mic").classList.add("on");try{rec.start()}catch(e){}}}
+send("");
+</script></body></html>
