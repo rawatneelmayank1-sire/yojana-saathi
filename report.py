@@ -5,7 +5,7 @@ def run(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
-rc, out = run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"])
+rc, out = run([sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py", "-v"])
 if rc != 0:
     print(out); sys.exit("tests failed")
 n_tests = int(re.search(r"Ran (\d+) tests", out).group(1))

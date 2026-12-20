@@ -1,5 +1,5 @@
 import json, sys, os, threading, unittest, urllib.request
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from yojana import rules
 from yojana.engine import load_schemes, status_of, evaluate_all, next_question, undecided
 from yojana.extract import extract, answer_to

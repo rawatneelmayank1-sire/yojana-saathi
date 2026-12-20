@@ -1,7 +1,7 @@
 .PHONY: test report eval chat serve
 PY ?= python3
 test:
-	$(PY) -m unittest discover -s tests
+	$(PY) -m unittest discover -s . -p "test_*.py"
 eval:
 	$(PY) -m yojana.evaluate
 report:

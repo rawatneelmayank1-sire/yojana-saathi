@@ -39,7 +39,7 @@ _Measured on: Python 3.13.18, Linux x86_64._
 ```
 python3 -m yojana.cli en        # terminal chat (en / hi / mr)
 python3 -m yojana.server 8000   # web UI with microphone, open http://localhost:8000 (use Chrome or Edge)
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s . -p "test_*.py"
 python3 report.py               # tests + evaluation + refresh the table above
 ```
 Example to type: `I am a woman aged 28, pregnant, I have no bank account` or `मी 42 वर्षांचा शेतकरी आहे, अडीच एकर जमीन आहे`.
@@ -60,7 +60,7 @@ Operators: `and or not ( )`, comparisons, `in [..]`, bare booleans. The parser r
 | `yojana/schemes.json` | scheme knowledge base (sample, unverified) |
 | `yojana/server.py`, `static/index.html` | stdlib web server; browser mic (Web Speech API) and spoken replies |
 | `yojana/evaluate.py` | evaluation harness |
-| `tests/test_all.py` | unit tests incl. boundary values and a randomised monotonicity property |
+| `test_all.py` | unit tests incl. boundary values and a randomised monotonicity property |
 
 ## Honest limitations (read before showing this to anyone)
 - **Data is not verified.** See the warning at the top. The Marathi/Hindi question wording also needs a native-speaker review.
